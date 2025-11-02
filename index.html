@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Завдання з JavaScript</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .task {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .task h2 {
+            margin-top: 0;
+            color: #444;
+        }
+        .coordinates-block {
+            width: 500px;
+            height: 300px;
+            border: 2px solid #333;
+            margin: 20px auto;
+            position: relative;
+            background-color: #f9f9f9;
+        }
+        .coordinates-display {
+            text-align: center;
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        .draggable-list {
+            list-style-type: none;
+            padding: 0;
+            width: 300px;
+            margin: 20px auto;
+        }
+        .draggable-item {
+            padding: 10px;
+            margin: 5px 0;
+            background-color: #e9e9e9;
+            border: 1px solid #ccc;
+            cursor: move;
+            user-select: none;
+        }
+        .draggable-item.dragging {
+            opacity: 0.5;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            margin: 10px 0;
+        }
+        .pixel-art {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            width: 200px;
+            height: 200px;
+        }
+        .pixel {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+        .resizable-block {
+            width: 200px;
+            height: 200px;
+            background-color: #4CAF50;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .control-group {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        .control-group label {
+            width: 100px;
+            margin-right: 10px;
+        }
+        .control-group input {
+            flex: 1;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .nav button {
+            margin: 0 5px;
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .nav button:hover {
+            background-color: #45a049;
+        }
+        .task-section {
+            display: none;
+        }
+        .task-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Завдання з JavaScript</h1>
+
+    <div class="nav">
+        <button onclick="showTask(1)">Завдання 1</button>
+        <button onclick="showTask(2)">Завдання 2</button>
+        <button onclick="showTask(3)">Завдання 3</button>
+        <button onclick="showTask(4)">Завдання 4</button>
+    </div>
+
+    <div id="task1" class="task-section active">
+        <div class="task">
+            <h2>Завдання 1: Відстеження координат курсора</h2>
+            <p>При русі курсора в площині блоку, визначаються координати курсора в контексті даного блока. Результат відображається у заголовку h1.</p>
+            <div class="coordinates-display">
+                <h1 id="coordinates">x = 0, y = 0</h1>
+            </div>
+            <div class="coordinates-block" id="coordBlock"></div>
+        </div>
+    </div>
+
+    <div id="task2" class="task-section">
+        <div class="task">
+            <h2>Завдання 2: Переміщення елементів списку</h2>
+            <p>Реалізуйте можливість переміщення елементів списків за зразком. Порядок розміщення елементів повинен зберігатись.</p>
+            <ul class="draggable-list" id="draggableList">
+                <li class="draggable-item" draggable="true">Андрієнко А.Б.</li>
+                <li class="draggable-item" draggable="true">Борисенко В.Г.</li>
+                <li class="draggable-item" draggable="true">Василенко Д.Е.</li>
+                <li class="draggable-item" draggable="true">Гавриленко К.Л.</li>
+                <li class="draggable-item" draggable="true">Дмитренко М.Н.</li>
+                <li class="draggable-item" draggable="true">Клименко В.М.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="task3" class="task-section">
+        <div class="task">
+            <h2>Завдання 3: Побудова піксельного зображення</h2>
+            <p>В елемент textarea вводяться нулі та одиниці і з них потрібно сформувати квадратики чорного і білого кольору.</p>
+            <p>Введіть матрицю 0 і 1 (10x10 для прикладу):</p>
+            <textarea id="pixelInput" placeholder="Введіть 0 і 1, розділені пробілами. Наприклад:
+1 1 1 1 1 1 1 1 1 1
+1 0 0 0 0 0 0 0 0 1
+1 0 1 1 0 0 1 1 0 1
+1 0 1 1 0 0 1 1 0 1
+1 0 0 0 0 0 0 0 0 1
+1 0 0 0 0 0 0 0 0 1
+1 0 1 1 0 0 1 1 0 1
+1 0 1 1 0 0 1 1 0 1
+1 0 0 0 0 0 0 0 0 1
+1 1 1 1 1 1 1 1 1 1"></textarea>
+            <button onclick="generatePixelArt()">Створити зображення</button>
+            <div class="pixel-art" id="pixelArt"></div>
+        </div>
+    </div>
+
+    <div id="task4" class="task-section">
+        <div class="task">
+            <h2>Завдання 4: Зміна розміру та повороту блоку</h2>
+            <p>Реалізувати можливість змінювати розмір блока, а також його кут повороту.</p>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="widthInput">Ширина:</label>
+                    <input type="range" id="widthInput" min="0" max="500" value="200">
+                    <span id="widthValue">200px</span>
+                </div>
+                <div class="control-group">
+                    <label for="heightInput">Висота:</label>
+                    <input type="range" id="heightInput" min="0" max="500" value="200">
+                    <span id="heightValue">200px</span>
+                </div>
+                <div class="control-group">
+                    <label for="rotateInput">Поворот:</label>
+                    <input type="range" id="rotateInput" min="0" max="360" value="0">
+                    <span id="rotateValue">0°</span>
+                </div>
+            </div>
+            <div class="resizable-block" id="resizableBlock">
+                Блок
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTask(taskNumber) {
+        const tasks = document.querySelectorAll('.task-section');
+        tasks.forEach(task => {
+            task.classList.remove('active');
+        });
+
+        document.getElementById(`task${taskNumber}`).classList.add('active');
+    }
+
+    const coordBlock = document.getElementById('coordBlock');
+    const coordinatesDisplay = document.getElementById('coordinates');
+
+    coordBlock.addEventListener('mousemove', function(event) {
+        const rect = coordBlock.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        coordinatesDisplay.textContent = `x = ${Math.round(x)}, y = ${Math.round(y)}`;
+    });
+
+    const draggableList = document.getElementById('draggableList');
+    let draggedItem = null;
+
+    document.querySelectorAll('.draggable-item').forEach(item => {
+        item.addEventListener('dragstart', function() {
+            draggedItem = this;
+            setTimeout(() => this.classList.add('dragging'), 0);
+        });
+
+        item.addEventListener('dragend', function() {
+            this.classList.remove('dragging');
+            draggedItem = null;
+        });
+    });
+
+    draggableList.addEventListener('dragover', function(event) {
+        event.preventDefault();
+        const afterElement = getDragAfterElement(draggableList, event.clientY);
+        const currentElement = document.querySelector('.dragging');
+
+        if (afterElement == null) {
+            draggableList.appendChild(currentElement);
+        } else {
+            draggableList.insertBefore(currentElement, afterElement);
+        }
+    });
+
+    function getDragAfterElement(container, y) {
+        const draggableElements = [...container.querySelectorAll('.draggable-item:not(.dragging)')];
+
+        return draggableElements.reduce((closest, child) => {
+            const box = child.getBoundingClientRect();
+            const offset = y - box.top - box.height / 2;
+
+            if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+            } else {
+                return closest;
+            }
+        }, { offset: Number.NEGATIVE_INFINITY }).element;
+    }
+
+    function generatePixelArt() {
+        const input = document.getElementById('pixelInput').value;
+        const pixelArt = document.getElementById('pixelArt');
+        pixelArt.innerHTML = '';
+
+        const rows = input.trim().split('\n');
+
+        rows.forEach(row => {
+            const pixels = row.trim().split(' ');
+            pixels.forEach(pixel => {
+                const pixelElement = document.createElement('div');
+                pixelElement.className = 'pixel';
+                pixelElement.style.backgroundColor = pixel === '1' ? 'black' : 'white';
+                pixelArt.appendChild(pixelElement);
+            });
+        });
+    }
+
+    const widthInput = document.getElementById('widthInput');
+    const heightInput = document.getElementById('heightInput');
+    const rotateInput = document.getElementById('rotateInput');
+    const resizableBlock = document.getElementById('resizableBlock');
+    const widthValue = document.getElementById('widthValue');
+    const heightValue = document.getElementById('heightValue');
+    const rotateValue = document.getElementById('rotateValue');
+
+    widthInput.addEventListener('input', function() {
+        resizableBlock.style.width = `${this.value}px`;
+        widthValue.textContent = `${this.value}px`;
+    });
+
+    heightInput.addEventListener('input', function() {
+        resizableBlock.style.height = `${this.value}px`;
+        heightValue.textContent = `${this.value}px`;
+    });
+
+    rotateInput.addEventListener('input', function() {
+        resizableBlock.style.transform = `rotate(${this.value}deg)`;
+        rotateValue.textContent = `${this.value}°`;
+    });
+</script>
+</body>
+</html>
