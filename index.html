@@ -69,16 +69,16 @@
             margin: 10px 0;
         }
         .pixel-art {
-            display: flex;
-            flex-wrap: wrap;
+            display: inline-block;
             margin: 20px 0;
-            width: 200px;
-            height: 200px;
+        }
+        .pixel-row {
+            display: flex;
         }
         .pixel {
-            width: 20px;
-            height: 20px;
-            border: 1px solid #ddd;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #aaa;
             box-sizing: border-box;
         }
         .resizable-block {
@@ -176,18 +176,11 @@
         <div class="task">
             <h2>Завдання 3: Побудова піксельного зображення</h2>
             <p>В елемент textarea вводяться нулі та одиниці і з них потрібно сформувати квадратики чорного і білого кольору.</p>
-            <p>Введіть матрицю 0 і 1 (10x10 для прикладу):</p>
-            <textarea id="pixelInput" placeholder="Введіть 0 і 1, розділені пробілами. Наприклад:
-1 1 1 1 1 1 1 1 1 1
-1 0 0 0 0 0 0 0 0 1
-1 0 1 1 0 0 1 1 0 1
-1 0 1 1 0 0 1 1 0 1
-1 0 0 0 0 0 0 0 0 1
-1 0 0 0 0 0 0 0 0 1
-1 0 1 1 0 0 1 1 0 1
-1 0 1 1 0 0 1 1 0 1
-1 0 0 0 0 0 0 0 0 1
-1 1 1 1 1 1 1 1 1 1"></textarea>
+            <p>Введіть матрицю 0 і 1 (3x3 для прикладу):</p>
+            <textarea id="pixelInput" placeholder="Введіть 0 і 1, розділені пробілами або без пробілів. Наприклад:
+101
+010
+101"></textarea>
             <button onclick="generatePixelArt()">Створити зображення</button>
             <div class="pixel-art" id="pixelArt"></div>
         </div>
@@ -224,10 +217,7 @@
 <script>
     function showTask(taskNumber) {
         const tasks = document.querySelectorAll('.task-section');
-        tasks.forEach(task => {
-            task.classList.remove('active');
-        });
-
+        tasks.forEach(task => task.classList.remove('active'));
         document.getElementById(`task${taskNumber}`).classList.add('active');
     }
 
@@ -260,44 +250,41 @@
         event.preventDefault();
         const afterElement = getDragAfterElement(draggableList, event.clientY);
         const currentElement = document.querySelector('.dragging');
-
-        if (afterElement == null) {
-            draggableList.appendChild(currentElement);
-        } else {
-            draggableList.insertBefore(currentElement, afterElement);
-        }
+        if (afterElement == null) draggableList.appendChild(currentElement);
+        else draggableList.insertBefore(currentElement, afterElement);
     });
 
     function getDragAfterElement(container, y) {
         const draggableElements = [...container.querySelectorAll('.draggable-item:not(.dragging)')];
-
         return draggableElements.reduce((closest, child) => {
             const box = child.getBoundingClientRect();
             const offset = y - box.top - box.height / 2;
-
-            if (offset < 0 && offset > closest.offset) {
-                return { offset: offset, element: child };
-            } else {
-                return closest;
-            }
+            if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
+            else return closest;
         }, { offset: Number.NEGATIVE_INFINITY }).element;
     }
 
     function generatePixelArt() {
-        const input = document.getElementById('pixelInput').value;
+        const input = document.getElementById('pixelInput').value.trim();
         const pixelArt = document.getElementById('pixelArt');
         pixelArt.innerHTML = '';
 
-        const rows = input.trim().split('\n');
+        const rows = input.split('\n').map(r => r.trim());
 
         rows.forEach(row => {
-            const pixels = row.trim().split(' ');
+            const rowElement = document.createElement('div');
+            rowElement.className = 'pixel-row';
+
+            const pixels = row.includes(' ') ? row.split(' ') : row.split('');
+
             pixels.forEach(pixel => {
                 const pixelElement = document.createElement('div');
                 pixelElement.className = 'pixel';
                 pixelElement.style.backgroundColor = pixel === '1' ? 'black' : 'white';
-                pixelArt.appendChild(pixelElement);
+                rowElement.appendChild(pixelElement);
             });
+
+            pixelArt.appendChild(rowElement);
         });
     }
 
